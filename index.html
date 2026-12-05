@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وجبتك بميزانيتك | خطة وجبات ذكية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
+  </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+  <header class="bg-gradient-to-l from-emerald-600 to-teal-700 text-white py-6 px-4 shadow-md">
+    <div class="max-w-3xl mx-auto text-center">
+      <h1 class="text-2xl md:text-3xl font-extrabold">🍽️ وجبتك بميزانيتك</h1>
+      <p class="text-emerald-100 text-sm mt-1">ميزانيتك من 100 لـ 1000 جنيه — كل مستوى ليه وجباته وكمياته المختلفة</p>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 mt-6 space-y-6">
+
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-sm font-bold text-slate-700">ميزانيتك اليومية كام (من 100 لـ 1000 جنيه)؟</label>
+          <span id="tierBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">شريحة متوسطة</span>
+        </div>
+
+        <input id="budgetInput" type="number" value="200" min="100" max="1000" oninput="syncRangeFromInput(); generateMealPlan(0);"
+          class="w-full text-xl font-bold px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600" />
+
+        <input id="budgetRange" type="range" value="200" min="100" max="1000" step="10" oninput="syncInputFromRange(); generateMealPlan(0);"
+          class="w-full mt-3 accent-emerald-600 cursor-pointer" />
+
+        <div class="flex gap-2 mt-2 flex-wrap">
+          <button type="button" onclick="setBudget(100)" class="px-3 py-1 text-xs font-bold bg-slate-100 hover:bg-emerald-100 rounded-lg">100 جنيه</button>
+          <button type="button" onclick="setBudget(200)" class="px-3 py-1 text-xs font-bold bg-slate-100 hover:bg-emerald-100 rounded-lg">200 جنيه</button>
+          <button type="button" onclick="setBudget(350)" class="px-3 py-1 text-xs font-bold bg-slate-100 hover:bg-emerald-100 rounded-lg">350 جنيه</button>
+          <button type="button" onclick="setBudget(550)" class="px-3 py-1 text-xs font-bold bg-slate-100 hover:bg-emerald-100 rounded-lg">550 جنيه</button>
+          <button type="button" onclick="setBudget(750)" class="px-3 py-1 text-xs font-bold bg-slate-100 hover:bg-emerald-100 rounded-lg">750 جنيه</button>
+          <button type="button" onclick="setBudget(1000)" class="px-3 py-1 text-xs font-bold bg-slate-100 hover:bg-emerald-100 rounded-lg">1000 جنيه</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-2">اختار نظام أكلك:</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectGoal('economic')" id="btn-economic"
+            class="goal-btn py-2.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs md:text-sm">
+            💰 اقتصادي موفر
+          </button>
+          <button type="button" onclick="selectGoal('balanced')" id="btn-balanced"
+            class="goal-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs md:text-sm">
+            ⚖️ متوازن
+          </button>
+          <button type="button" onclick="selectGoal('protein')" id="btn-protein"
+            class="goal-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs md:text-sm">
+            💪 عالي البروتين
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="generateMealPlan(0)"
+          class="sm:col-span-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl shadow transition text-base">
+          ✨ اقترح لي وجبات اليوم
+        </button>
+        <button type="button" onclick="cycleVariant()"
+          class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-3.5 px-3 rounded-xl border border-slate-300 transition text-sm">
+          🔄 بدّل الخطة
+        </button>
+      </div>
+    </section>
+
+    <section id="summaryCard" class="hidden bg-emerald-900 text-white rounded-2xl p-5 shadow-md">
+      <div class="flex justify-between items-center">
+        <div>
+          <p class="text-emerald-200 text-xs">إجمالي تكلفة الوجبات</p>
+          <p class="text-2xl font-extrabold"><span id="totalCost">0</span> جنيه</p>
+        </div>
+        <div class="text-left">
+          <p class="text-emerald-200 text-xs">المتبقي من ميزانيتك</p>
+          <p class="text-xl font-bold text-amber-300"><span id="remainingBudget">0</span> جنيه</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="mealsContainer" class="space-y-4"></section>
+
+    <section id="shoppingSection" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-extrabold text-base text-slate-800">🛒 قائمة المشتريات المطلوبة</h2>
+        <button type="button" onclick="copyList()" class="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1.5 rounded-lg">
+          📋 نسخ القائمة
+        </button>
+      </div>
+      <ul id="shoppingList" class="space-y-2 text-sm text-slate-700"></ul>
+    </section>
+
+    <section class="bg-slate-800 text-slate-100 rounded-2xl p-5 text-xs space-y-2">
+      <h3 class="font-bold text-emerald-400 text-sm">⚙️ نموذج التشغيل (مشروع إدارة الإنتاج)</h3>
+      <p><span class="font-bold text-white">المدخلات:</span> ميزانية يومية (100 - 1000 ج) + الهدف الغذائي + تنوع الأصناف.</p>
+      <p><span class="font-bold text-white">العمليات:</span> تقسيم الميزانية إلى شرائح متعددة وتخصيص وجبات وكميات تناسب كل شريحة.</p>
+      <p><span class="font-bold text-white">المخرجات:</span> جدول وجبات متكامل + سناك/إضافات في الميزانيات الأعلى + قائمة مشتريات.</p>
+    </section>
+
+  </main>
+
+  <script>
+    let selectedGoal = 'economic';
+    let variantOffset = 0;
+
+    // شرائح متعددة من 100 لـ 1000 جنيه لكل نظام
+    const plans = {
+      economic: [
+        // 100 - 150
+        { max: 150, label: 'اقتصادي أساسي (100-150 ج)', options: [[
+          { title: '🍳 الفطار', name: 'فول مدمس بالزيت والليمون + 2 رغيف عيش بلدي + طعمية', cost: 25, items: ['فول وعيش وطعمية (25 ج)'] },
+          { title: '🍲 الغدا', name: 'كشري بيتي (أرز + عدس + مكرونة + صلصة) + طبق سلطة', cost: 55, items: ['مكونات كشري وسلطة (55 ج)'] },
+          { title: '🥪 العشا', name: '2 بيضة مسلوقة + جبنة قريش بالطماطم + عيش بلدي', cost: 32, items: ['2 بيضة وجبنة وعيش (32 ج)'] }
+        ]]},
+        // 151 - 250
+        { max: 250, label: 'اقتصادي متوسط (151-250 ج)', options: [[
+          { title: '🍳 الفطار', name: '2 بيضة أومليت + فول + 3 أرغفة عيش بلدي + شاي بحليب', cost: 48, items: ['2 بيضة وفول وعيش وشاي (48 ج)'] },
+          { title: '🍗 الغدا', name: 'ربع فرخة + طبق أرز أبيض كبير + بطاطس + سلطة', cost: 115, items: ['ربع فرخة وأرز وبطاطس وسلطة (115 ج)'] },
+          { title: '🥛 العشا', name: 'علبتين زبادي + بطاطس مسلوقة بالكمون + عيش', cost: 38, items: ['زبادي وبطاطس وعيش (38 ج)'] }
+        ]]},
+        // 251 - 400
+        { max: 400, label: 'اقتصادي موسّع (251-400 ج)', options: [[
+          { title: '🍳 الفطار', name: '3 بيضات + كوب لبن + فول وطعمية + 3 أرغفة عيش بلدي', cost: 72, items: ['3 بيضات ولبن وفول وعيش (72 ج)'] },
+          { title: '🍗 الغدا', name: 'نصف فرخة مشوية/مسلوقة + مكرونة أو أرز + خضار وسلطة', cost: 185, items: ['نصف فرخة ومكرونة/أرز وخضار (185 ج)'] },
+          { title: '🐟 العشا', name: 'علبة تونة + جبنة قريش + عيش + فاكهة موسمية', cost: 78, items: ['تونة وجبنة وعيش وفاكهة (78 ج)'] }
+        ]]},
+        // 401 - 650
+        { max: 650, label: 'مرتفع اقتصادي (401-650 ج)', options: [[
+          { title: '🍳 الفطار', name: '4 بيضات + 2 كوب لبن + جبنة قريش + فول + عيش بلدي', cost: 115, items: ['فطار اقتصادي كبير (115 ج)'] },
+          { title: '🥩 الغدا', name: 'نصف فرخة + 250 جم مكرونة/أرز + محشي أو خضار + سلطة', cost: 265, items: ['غدا اقتصادي وفير (265 ج)'] },
+          { title: '🍌 العشا والسناك', name: 'علبة تونة + زبادي + فاكهة (موز/يوسفي) + عيش', cost: 110, items: ['عشا وسناك فاكهة وزبادي (110 ج)'] }
+        ]]},
+        // 651 - 1000
+        { max: 1000, label: 'ميزانية كبيرة اقتصادي (651-1000 ج)', options: [[
+          { title: '🍳 الفطار', name: '5 بيضات + 2 كوب لبن + جبنة قريش + فول + عيش بلدي + شاي', cost: 165, items: ['فطار كامل بكميات كبيرة (165 ج)'] },
+          { title: '🍗 الغدا الرئيسي', name: 'فرخة كاملة (أو 500 جم لحمة) + حلة أرز/مكرونة + خضار وسلطة', cost: 460, items: ['غدا رئيسي ضخم (460 ج)'] },
+          { title: '🐟 العشا', name: 'علبتين تونة + جبنة قريش + عيش', cost: 135, items: ['عشا بروتيني متنوع (135 ج)'] },
+          { title: '🍎 سناك اليوم', name: 'فاكهة متنوعة + كوب زبادي أو رز بلبن/كيكة', cost: 95, items: ['سناك يومي (95 ج)'] }
+        ]]}
+      ],
+
+      balanced: [
+        // 100 - 160
+        { max: 160, label: 'متوازن خفيف (100-160 ج)', options: [[
+          { title: '🍳 الفطار', name: '2 بيضة مسلوقة + جبنة قريش + 2 رغيف عيش بلدي', cost: 36, items: ['2 بيضة وجبنة وعيش (36 ج)'] },
+          { title: '🐟 الغدا', name: 'علبة تونة + أرز أبيض + طبق سلطة خضراء', cost: 68, items: ['تونة وأرز وسلطة (68 ج)'] },
+          { title: '🥛 العشا', name: 'علبة زبادي + ثمرة فاكهة + رغيف عيش', cost: 28, items: ['زبادي وفاكهة وعيش (28 ج)'] }
+        ]]},
+        // 161 - 300
+        { max: 300, label: 'متوازن متوسط (161-300 ج)', options: [[
+          { title: '🍳 الفطار', name: 'شوفان باللبن وموزة + 2 بيضة مسلوقة', cost: 58, items: ['شوفان ولبن وموز وبيض (58 ج)'] },
+          { title: '🍗 الغدا', name: '250 جم صدور فراخ + أرز + خضار سوتيه وسلطة', cost: 135, items: ['250 جم صدور فراخ وأرز وخضار (135 ج)'] },
+          { title: '🧀 العشا', name: 'جبنة قريش بزيت زيتون + خيار وطماطم + زبادي', cost: 48, items: ['جبنة قريش وخضار وزبادي (48 ج)'] }
+        ]]},
+        // 301 - 500
+        { max: 500, label: 'متوازن غني (301-500 ج)', options: [[
+          { title: '🍳 الفطار', name: '3 بيضات + شوفان وحليب + موزة أو تفاحة', cost: 85, items: ['فطار متوازن غني (85 ج)'] },
+          { title: '🥩 الغدا', name: '350 جم صدور فراخ أو لحمة + أرز بسمتي/أبيض + خضار وسلطة', cost: 215, items: ['350 جم بروتين وأرز وخضار (215 ج)'] },
+          { title: '🐟 العشا', name: 'علبة تونة + جبنة قريش + 2 رغيف عيش', cost: 82, items: ['تونة وجبنة وعيش (82 ج)'] }
+        ]]},
+        // 501 - 750
+        { max: 750, label: 'متوازن مرتفع (501-750 ج)', options: [[
+          { title: '🍳 الفطار', name: '4 بيضات + 2 كوب لبن + شوفان/عيش + فاكهة', cost: 135, items: ['فطار متوازن واسع (135 ج)'] },
+          { title: '🥩 الغدا', name: '450 جم لحمة أو نصف فرخة + أرز + خضار سوتيه وسلطة', cost: 330, items: ['غدا متوازن كبير (330 ج)'] },
+          { title: '🥛 العشا والسناك', name: 'تونة أو جبنة قريش + 2 زبادي + فاكهة متنوعة', cost: 130, items: ['عشا وسناك متوازن (130 ج)'] }
+        ]]},
+        // 751 - 1000
+        { max: 1000, label: 'متوازن فاخر/كامل (751-1000 ج)', options: [[
+          { title: '🍳 الفطار', name: '5 بيضات + 2 كوب لبن + شوفان + جبنة قريش + عيش', cost: 185, items: ['فطار متكامل (185 ج)'] },
+          { title: '🥩 الغدا الرئيسي', name: '500 جم لحمة أو فرخة متبلة + أرز بسمتي + خضار سوتيه وسلطة', cost: 470, items: ['غدا متكامل كبير (470 ج)'] },
+          { title: '🐟 العشا', name: 'علبة تونة كبيرة + 200 جم جبنة قريش + عيش', cost: 145, items: ['عشا متوازن (145 ج)'] },
+          { title: '🍓 سناك اليوم', name: 'فاكهة متنوعة + زبادي أو مكسرات خفيفة', cost: 110, items: ['سناك يومي متوازن (110 ج)'] }
+        ]]}
+      ],
+
+      protein: [
+        // 100 - 180
+        { max: 180, label: 'بروتين اقتصادي (100-180 ج)', options: [[
+          { title: '🍳 الفطار', name: '3 بيضات مسلوقة + فول + 2 رغيف عيش بلدي', cost: 45, items: ['3 بيضات وفول وعيش (45 ج)'] },
+          { title: '🍗 الغدا', name: '250 جم صدور فراخ + أرز أو مكرونة', cost: 92, items: ['250 جم صدور فراخ ونشويات (92 ج)'] },
+          { title: '🥛 العشا', name: '150 جم جبنة قريش + كوب لبن', cost: 32, items: ['جبنة قريش ولبن (32 ج)'] }
+        ]]},
+        // 181 - 350
+        { max: 350, label: 'بروتين متوسط (181-350 ج)', options: [[
+          { title: '🍳 الفطار', name: '4 بيضات + كوب لبن كامل الدسم + 2 رغيف عيش', cost: 68, items: ['4 بيضات ولبن وعيش (68 ج)'] },
+          { title: '🍗 الغدا', name: '350 جم صدور فراخ مشوية + أرز + بطاطس', cost: 155, items: ['350 جم صدور فراخ وأرز وبطاطس (155 ج)'] },
+          { title: '🐟 العشا', name: 'علبة تونة كبيرة + 150 جم جبنة قريش', cost: 75, items: ['تونة كبيرة وجبنة قريش (75 ج)'] }
+        ]]},
+        // 351 - 600
+        { max: 600, label: 'بروتين عالي (351-600 ج)', options: [[
+          { title: '🍳 الفطار', name: '5 بيضات + 2 كوب لبن + شوفان أو عيش بلدي', cost: 115, items: ['5 بيضات ولبن وشوفان/عيش (115 ج)'] },
+          { title: '🥩 الغدا', name: '450 جم صدور فراخ أو لحمة صافية + أرز/بطاطس وسلطة', cost: 265, items: ['450 جم بروتين صافي ونشويات (265 ج)'] },
+          { title: '🐟 العشا', name: 'علبة تونة كبيرة + 200 جم جبنة قريش + زبادي', cost: 110, items: ['تونة وجبنة وزبادي (110 ج)'] }
+        ]]},
+        // 601 - 1000
+        { max: 1000, label: 'تضخيم وبروتين مكثف (601-1000 ج)', options: [[
+          { title: '🍳 الفطار', name: '6 بيضات + 2 كوب لبن كامل الدسم + شوفان/عيش بلدي', cost: 165, items: ['فطار بروتين مكثف (165 ج)'] },
+          { title: '🥩 الغدا الرئيسي', name: '600 جم صدور فراخ أو لحمة حمراء + أرز وبطاطس وسلطة', cost: 430, items: ['غدا بروتين مكثف (430 ج)'] },
+          { title: '🐟 العشا', name: 'علبتين تونة + 200 جم جبنة قريش + عيش', cost: 165, items: ['عشا عالي البروتين (165 ج)'] },
+          { title: '🥛 وجبة إضافية/سناك', name: '2 كوب لبن أو زبادي + موزة/فاكهة', cost: 95, items: ['وجبة إضافية بروتين وطاقة (95 ج)'] }
+        ]]}
+      ]
+    };
+
+    function clampBudget(val) {
+      if (isNaN(val)) return 200;
+      return Math.min(1000, Math.max(100, Math.round(val)));
+    }
+
+    function syncRangeFromInput() {
+      const inp = document.getElementById('budgetInput');
+      const rng = document.getElementById('budgetRange');
+      const v = clampBudget(parseFloat(inp.value));
+      rng.value = v;
+    }
+
+    function syncInputFromRange() {
+      const inp = document.getElementById('budgetInput');
+      const rng = document.getElementById('budgetRange');
+      inp.value = rng.value;
+    }
+
+    function setBudget(val) {
+      const v = clampBudget(val);
+      document.getElementById('budgetInput').value = v;
+      document.getElementById('budgetRange').value = v;
+      variantOffset = 0;
+      generateMealPlan(0);
+    }
+
+    function selectGoal(goal) {
+      selectedGoal = goal;
+      document.querySelectorAll('.goal-btn').forEach(btn => {
+        btn.className = 'goal-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs md:text-sm';
+      });
+      document.getElementById('btn-' + goal).className = 'goal-btn py-2.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs md:text-sm';
+      variantOffset = 0;
+      generateMealPlan(0);
+    }
+
+    function cycleVariant() {
+      variantOffset++;
+      generateMealPlan(variantOffset);
+    }
+
+    function generateMealPlan(offset = 0) {
+      const raw = parseFloat(document.getElementById('budgetInput').value);
+      const budget = clampBudget(isNaN(raw) ? 200 : raw);
+      document.getElementById('budgetInput').value = budget;
+      document.getElementById('budgetRange').value = budget;
+
+      const goalPlans = plans[selectedGoal];
+      const tier = goalPlans.find(p => budget <= p.max) || goalPlans[goalPlans.length - 1];
+      document.getElementById('tierBadge').textContent = tier.label;
+
+      const optList = tier.options;
+      const chosenMeals = optList[offset % optList.length];
+
+      let total = 0;
+      const mealsHTML = chosenMeals.map(m => {
+        total += m.cost;
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-extrabold text-emerald-700 text-sm">${m.title}</span>
+              <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">${m.cost} جنيه</span>
+            </div>
+            <p class="font-bold text-slate-800 text-sm md:text-base">${m.name}</p>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('mealsContainer').innerHTML = mealsHTML;
+      document.getElementById('totalCost').textContent = total;
+      const rem = budget - total;
+      document.getElementById('remainingBudget').textContent = rem >= 0 ? rem : `تجاوز بـ ${Math.abs(rem)}`;
+      document.getElementById('summaryCard').classList.remove('hidden');
+
+      const allItems = chosenMeals.flatMap(m => m.items);
+      document.getElementById('shoppingList').innerHTML = allItems.map(i => `<li class="flex items-center gap-2">✅ <span>${i}</span></li>`).join('');
+      document.getElementById('shoppingSection').classList.remove('hidden');
+    }
+
+    function copyList() {
+      const items = Array.from(document.querySelectorAll('#shoppingList li span')).map(el => '- ' + el.textContent).join('\n');
+      navigator.clipboard.writeText('قائمة مشتريات اليوم:\n' + items);
+      alert('تم نسخ قائمة المشتريات!');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => generateMealPlan(0));
+  </script>
+</body>
+  </html>
+  
